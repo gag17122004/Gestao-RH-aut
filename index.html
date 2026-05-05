@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RH Gestão — Sistema de Colaboradores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #0d0f12;
+  --surface:   #141720;
+  --surface2:  #1c2030;
+  --border:    #252a38;
+  --text:      #e8eaf0;
+  --muted:     #5a6280;
+  --accent:    #4f8ef7;
+  --accent2:   #7c5af7;
+  --green:     #3ecf8e;
+  --red:       #f75a5a;
+  --orange:    #f79a3e;
+  --yellow:    #f7d03e;
+  --radius:    10px;
+  --font:      'DM Sans', sans-serif;
+  --mono:      'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── LAYOUT ── */
+.app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 28px 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.logo {
+  padding: 0 24px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.logo-name { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+.logo-sub  { font-size: 11px; color: var(--muted); letter-spacing: 0.5px; text-transform: uppercase; }
+
+nav { padding: 16px 12px; flex: 1; }
+.nav-section { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; padding: 0 12px; margin: 16px 0 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13.5px;
+  color: var(--muted);
+  transition: all 0.15s;
+  border: none; background: none; width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: rgba(79,142,247,.12); color: var(--accent); }
+.nav-icon { font-size: 15px; width: 18px; text-align: center; }
+
+/* ── MAIN ── */
+.main { overflow-y: auto; }
+
+/* ── HEADER ── */
+.header {
+  padding: 24px 32px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0;
+  background: var(--bg);
+  z-index: 10;
+}
+.header-title { font-size: 18px; font-weight: 600; letter-spacing: -0.4px; }
+.header-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.badge-alerta {
+  background: rgba(247,90,90,.15);
+  border: 1px solid rgba(247,90,90,.3);
+  color: var(--red);
+  font-size: 12px; padding: 4px 12px; border-radius: 20px;
+  display: none;
+}
+
+/* ── PÁGINAS ── */
+.page { display: none; padding: 32px; }
+.page.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.card-title {
+  font-size: 13px; font-weight: 600; letter-spacing: 0.2px;
+  color: var(--muted); text-transform: uppercase; margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+
+/* ── FORM ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: 0.3px; }
+
+input, select, textarea {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 7px;
+  padding: 9px 13px;
+  font-family: var(--font);
+  font-size: 14px;
+  transition: border-color 0.15s;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(79,142,247,.1);
+}
+textarea { resize: vertical; min-height: 90px; }
+select option { background: var(--surface2); }
+
+/* ── TIPO TOGGLE ── */
+.tipo-toggle { display: flex; gap: 8px; }
+.tipo-btn {
+  flex: 1; padding: 9px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--muted); cursor: pointer;
+  font-family: var(--font); font-size: 13px; font-weight: 500;
+  transition: all 0.15s; text-align: center;
+}
+.tipo-btn.pos.selected { background: rgba(62,207,142,.15); border-color: var(--green); color: var(--green); }
+.tipo-btn.neg.selected { background: rgba(247,90,90,.15);  border-color: var(--red);   color: var(--red); }
+
+/* ── BOTÕES ── */
+.btn {
+  padding: 10px 20px; border-radius: 7px; border: none;
+  font-family: var(--font); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all 0.15s; display: inline-flex;
+  align-items: center; gap: 8px;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: #3a7de8; }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-danger { background: rgba(247,90,90,.15); color: var(--red); border: 1px solid rgba(247,90,90,.3); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-lg { padding: 12px 28px; font-size: 15px; }
+.btn-row { display: flex; gap: 12px; margin-top: 20px; }
+
+/* ── ALERTA DISCIPLINAR ── */
+.alerta-box {
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin-top: 16px;
+  display: none;
+}
+.alerta-box.nivel-1 { background: rgba(247,208,62,.08); border: 1px solid rgba(247,208,62,.3); }
+.alerta-box.nivel-2, .alerta-box.nivel-3 { background: rgba(247,154,62,.08); border: 1px solid rgba(247,154,62,.3); }
+.alerta-box.nivel-4, .alerta-box.nivel-5 { background: rgba(247,90,90,.08); border: 1px solid rgba(247,90,90,.3); }
+.alerta-titulo { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.alerta-desc   { font-size: 13px; color: var(--muted); }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 13px;
+  display: flex; align-items: center; gap: 10px;
+  transform: translateY(80px); opacity: 0;
+  transition: all 0.3s;
+  z-index: 1000; max-width: 360px;
+}
+#toast.show { transform: translateY(0); opacity: 1; }
+#toast.success { border-color: rgba(62,207,142,.4); }
+#toast.error   { border-color: rgba(247,90,90,.4); }
+
+/* ── STATS GRID ── */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.stat-value { font-size: 28px; font-weight: 700; letter-spacing: -1px; margin-bottom: 4px; font-family: var(--mono); }
+.stat-label { font-size: 12px; color: var(--muted); }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-card.red   .stat-value { color: var(--red); }
+.stat-card.blue  .stat-value { color: var(--accent); }
+.stat-card.purple .stat-value { color: var(--accent2); }
+
+/* ── TABELA ── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th {
+  text-align: left; font-size: 11px; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  font-weight: 500;
+}
+td { padding: 12px 14px; border-bottom: 1px solid rgba(37,42,56,.6); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,.02); }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
+}
+.badge-pos { background: rgba(62,207,142,.15); color: var(--green); }
+.badge-neg { background: rgba(247,90,90,.15);  color: var(--red); }
+.badge-info { background: rgba(79,142,247,.15); color: var(--accent); }
+.badge-warn { background: rgba(247,154,62,.15); color: var(--orange); }
+
+/* ── RELATÓRIO ── */
+.relatorio-container { display: none; }
+
+.nota-grande {
+  font-size: 72px; font-weight: 800; font-family: var(--mono);
+  letter-spacing: -4px; line-height: 1;
+}
+.nota-alta    { color: var(--green); }
+.nota-media   { color: var(--yellow); }
+.nota-baixa   { color: var(--orange); }
+.nota-critica { color: var(--red); }
+
+.analise-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+.analise-item {
+  background: var(--surface2);
+  border-radius: 8px; padding: 16px;
+  border: 1px solid var(--border);
+}
+.analise-item-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.analise-item-value { font-size: 14px; font-weight: 500; }
+
+.resumo-text { font-size: 14px; color: var(--muted); line-height: 1.8; }
+
+.lista-items { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+.lista-items li {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 13.5px; padding: 10px 14px;
+  background: var(--surface2); border-radius: 7px;
+  border: 1px solid var(--border);
+}
+.lista-items li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; }
+.lista-erros   li::before { background: var(--red); }
+.lista-acertos li::before { background: var(--green); }
+
+.promocao-box {
+  padding: 20px; border-radius: var(--radius);
+  display: flex; align-items: center; gap: 16px;
+}
+.promocao-box.sim { background: rgba(62,207,142,.08); border: 1px solid rgba(62,207,142,.3); }
+.promocao-box.nao { background: rgba(90,98,128,.08);  border: 1px solid var(--border); }
+.promocao-icon { font-size: 32px; }
+.promocao-titulo { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.promocao-desc   { font-size: 13px; color: var(--muted); }
+
+/* ── LOADING ── */
+.loading-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(13,15,18,.8); backdrop-filter: blur(4px);
+  z-index: 500; align-items: center; justify-content: center;
+  flex-direction: column; gap: 16px;
+}
+.loading-overlay.show { display: flex; }
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: var(--muted); }
+
+/* ── EMPTY STATE ── */
+.empty-state { text-align: center; padding: 48px; color: var(--muted); }
+.empty-icon  { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+.empty-text  { font-size: 14px; }
+
+/* ── PERIODO FORM ── */
+.periodo-form { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.periodo-form .form-group { flex: 1; min-width: 160px; }
+
+/* ── DISCIPLINAR TIMELINE ── */
+.timeline { position: relative; padding-left: 24px; }
+.timeline::before {
+  content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 1px; background: var(--border);
+}
+.timeline-item { position: relative; margin-bottom: 20px; }
+.timeline-dot {
+  position: absolute; left: -20px; top: 4px;
+  width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--surface);
+}
+.timeline-dot.n1, .timeline-dot.n2 { background: var(--yellow); }
+.timeline-dot.n3               { background: var(--orange); }
+.timeline-dot.n4, .timeline-dot.n5 { background: var(--red); }
+.timeline-date { font-size: 11px; color: var(--muted); margin-bottom: 4px; font-family: var(--mono); }
+.timeline-desc { font-size: 13.5px; }
+
+/* ── RESPONSIVO ── */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .analise-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <div class="logo-icon">👥</div>
+        <span class="logo-name">RH Gestão</span>
+      </div>
+      <div class="logo-sub">Gestão de Colaboradores</div>
+    </div>
+    <nav>
+      <div class="nav-section">Principal</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">⬛</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('relato')">
+        <span class="nav-icon">✏️</span> Novo Relato
+      </button>
+      <div class="nav-section">Análise</div>
+      <button class="nav-item" onclick="showPage('relatorio')">
+        <span class="nav-icon">📊</span> Relatório IA
+      </button>
+      <button class="nav-item" onclick="showPage('colaboradores')">
+        <span class="nav-icon">👤</span> Colaboradores
+      </button>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="header">
+      <div>
+        <div class="header-title" id="page-title">Dashboard</div>
+        <div class="header-sub" id="page-sub">Visão geral do sistema</div>
+      </div>
+      <div class="badge-alerta" id="badge-alerta">⚠️ Alertas pendentes</div>
+    </header>
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card blue">
+          <div class="stat-value" id="stat-total">—</div>
+          <div class="stat-label">Colaboradores</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-value" id="stat-positivos">—</div>
+          <div class="stat-label">Relatos Positivos</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-value" id="stat-negativos">—</div>
+          <div class="stat-label">Relatos Negativos</div>
+        </div>
+        <div class="stat-card purple">
+          <div class="stat-value" id="stat-alertas">—</div>
+          <div class="stat-label">Com Alertas</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👥 Colaboradores Recentes</div>
+        <div class="table-wrap" id="tabela-colaboradores">
+          <div class="empty-state">
+            <div class="empty-icon">👥</div>
+            <div class="empty-text">Carregando colaboradores...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── NOVO RELATO ── -->
+    <div class="page" id="page-relato">
+      <div class="card">
+        <div class="card-title">✏️ Registrar Ocorrência</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Nome do Colaborador *</label>
+            <input type="text" id="r-nome" placeholder="Nome completo" list="lista-colaboradores">
+            <datalist id="lista-colaboradores"></datalist>
+          </div>
+          <div class="form-group">
+            <label>Cargo</label>
+            <input type="text" id="r-cargo" placeholder="Ex: Analista, Operador...">
+          </div>
+          <div class="form-group">
+            <label>Tipo de Ocorrência *</label>
+            <div class="tipo-toggle">
+              <button class="tipo-btn pos selected" id="btn-pos" onclick="selecionarTipo('positivo')">✅ Positivo</button>
+              <button class="tipo-btn neg" id="btn-neg" onclick="selecionarTipo('negativo')">❌ Negativo</button>
+            </div>
+            <input type="hidden" id="r-tipo" value="positivo">
+          </div>
+          <div class="form-group">
+            <label>Categoria *</label>
+            <select id="r-categoria">
+              <option value="produtividade">📈 Produtividade</option>
+              <option value="comportamento">🤝 Comportamento</option>
+              <option value="atraso">⏰ Atraso</option>
+              <option value="erro">❗ Erro</option>
+              <option value="outro">📌 Outro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Data da Ocorrência</label>
+            <input type="datetime-local" id="r-data">
+          </div>
+          <div class="form-group full">
+            <label>Descrição *</label>
+            <textarea id="r-descricao" placeholder="Descreva a ocorrência com detalhes..."></textarea>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-lg" onclick="salvarRelato()" id="btn-salvar">
+            💾 Salvar Relato
+          </button>
+          <button class="btn btn-secondary" onclick="limparForm()">Limpar</button>
+        </div>
+
+        <!-- Alerta disciplinar automático -->
+        <div class="alerta-box" id="alerta-disciplinar">
+          <div class="alerta-titulo" id="alerta-titulo"></div>
+          <div class="alerta-desc"  id="alerta-desc"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── RELATÓRIO IA ── -->
+    <div class="page" id="page-relatorio">
+      <div class="card">
+        <div class="card-title">🔍 Parâmetros do Relatório</div>
+        <div class="periodo-form">
+          <div class="form-group">
+            <label>Colaborador *</label>
+            <input type="text" id="rel-nome" placeholder="Nome do colaborador" list="lista-rel">
+            <datalist id="lista-rel"></datalist>
+          </div>
+          <div class="form-group">
+            <label>Data Início *</label>
+            <input type="date" id="rel-inicio">
+          </div>
+          <div class="form-group">
+            <label>Data Fim *</label>
+            <input type="date" id="rel-fim">
+          </div>
+          <button class="btn btn-primary btn-lg" onclick="gerarRelatorio()" id="btn-gerar">
+            🤖 Gerar Análise IA
+          </button>
+        </div>
+      </div>
+
+      <!-- Resultado do relatório -->
+      <div class="relatorio-container" id="relatorio-resultado">
+
+        <div class="card" style="display:grid; grid-template-columns: auto 1fr; gap:24px; align-items:center">
+          <div>
+            <div class="nota-grande" id="rel-nota">—</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px">NOTA / 10</div>
+          </div>
+          <div>
+            <div style="font-size:18px; font-weight:600; margin-bottom:8px" id="rel-colab-nome">—</div>
+            <div id="rel-badges" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px"></div>
+            <div class="resumo-text" id="rel-resumo"></div>
+          </div>
+        </div>
+
+        <div class="analise-grid">
+          <div class="analise-item">
+            <div class="analise-item-label">Tendência</div>
+            <div class="analise-item-value" id="rel-tendencia">—</div>
+          </div>
+          <div class="analise-item">
+            <div class="analise-item-label">Risco</div>
+            <div class="analise-item-value" id="rel-risco">—</div>
+          </div>
+          <div class="analise-item">
+            <div class="analise-item-label">Nível Disciplinar</div>
+            <div class="analise-item-value" id="rel-nivel">—</div>
+          </div>
+          <div class="analise-item">
+            <div class="analise-item-label">Recomendação</div>
+            <div class="analise-item-value" id="rel-recomendacao">—</div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px">
+          <div class="card" style="margin:0">
+            <div class="card-title">❌ Principais Erros</div>
+            <ul class="lista-items lista-erros" id="rel-erros"></ul>
+          </div>
+          <div class="card" style="margin:0">
+            <div class="card-title">✅ Principais Acertos</div>
+            <ul class="lista-items lista-acertos" id="rel-acertos"></ul>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px">
+          <div class="card-title">🏆 Avaliação de Promoção</div>
+          <div class="promocao-box" id="rel-promocao">
+            <div class="promocao-icon" id="prom-icon"></div>
+            <div>
+              <div class="promocao-titulo" id="prom-titulo"></div>
+              <div class="promocao-desc"   id="prom-desc"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── COLABORADORES ── -->
+    <div class="page" id="page-colaboradores">
+      <div class="card">
+        <div class="card-title">👤 Todos os Colaboradores</div>
+        <div class="table-wrap" id="tabela-colab-completa">
+          <div class="empty-state">
+            <div class="empty-icon">👤</div>
+            <div class="empty-text">Carregando...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text" id="loading-text">Processando...</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const API = window.location.hostname === 'localhost' ? 'http://localhost:3000' : 'https://SEU-PROJETO.up.railway.app';
+let tipoSelecionado = 'positivo';
+
+// ─────────────────────────────────────────────
+// NAVEGAÇÃO
+// ─────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+
+  const titles = {
+    dashboard:      ['Dashboard', 'Visão geral do sistema'],
+    relato:         ['Novo Relato', 'Registrar ocorrência de colaborador'],
+    relatorio:      ['Relatório IA', 'Análise inteligente por período'],
+    colaboradores:  ['Colaboradores', 'Gestão de equipe'],
+  };
+  const [title, sub] = titles[id] || ['', ''];
+  document.getElementById('page-title').textContent = title;
+  document.getElementById('page-sub').textContent   = sub;
+
+  if (id === 'dashboard')     carregarDashboard();
+  if (id === 'colaboradores') carregarColaboradores();
+  if (id === 'relato' || id === 'relatorio') carregarSugestoesNomes();
+}
+
+// ─────────────────────────────────────────────
+// TOAST
+// ─────────────────────────────────────────────
+function toast(msg, tipo = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = (tipo === 'success' ? '✅ ' : '❌ ') + msg;
+  el.className   = 'show ' + tipo;
+  setTimeout(() => el.className = '', 3500);
+}
+
+// ─────────────────────────────────────────────
+// LOADING
+// ─────────────────────────────────────────────
+function showLoading(txt = 'Processando...') {
+  document.getElementById('loading-text').textContent = txt;
+  document.getElementById('loading').classList.add('show');
+}
+function hideLoading() {
+  document.getElementById('loading').classList.remove('show');
+}
+
+// ─────────────────────────────────────────────
+// TIPO DE RELATO
+// ─────────────────────────────────────────────
+function selecionarTipo(tipo) {
+  tipoSelecionado = tipo;
+  document.getElementById('r-tipo').value = tipo;
+  document.getElementById('btn-pos').classList.toggle('selected', tipo === 'positivo');
+  document.getElementById('btn-neg').classList.toggle('selected', tipo === 'negativo');
+}
+
+// ─────────────────────────────────────────────
+// SALVAR RELATO
+// ─────────────────────────────────────────────
+async function salvarRelato() {
+  const nome      = document.getElementById('r-nome').value.trim();
+  const cargo     = document.getElementById('r-cargo').value.trim();
+  const tipo      = document.getElementById('r-tipo').value;
+  const categoria = document.getElementById('r-categoria').value;
+  const descricao = document.getElementById('r-descricao').value.trim();
+  const data      = document.getElementById('r-data').value;
+
+  if (!nome || !descricao) {
+    toast('Preencha nome e descrição.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('btn-salvar');
+  btn.disabled = true;
+  showLoading('Salvando relato...');
+
+  try {
+    const resp = await fetch(`${API}/relato`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nome, cargo, tipo, categoria, descricao,
+        data_ocorrencia: data || undefined }),
+    });
+
+    const dados = await resp.json();
+
+    if (!resp.ok) throw new Error(dados.erro || 'Erro ao salvar.');
+
+    toast(`Relato salvo para ${dados.colaborador.nome}!`);
+
+    // Mostra alerta disciplinar se houver
+    const alerta = dados.alerta_disciplinar;
+    const alertaBox = document.getElementById('alerta-disciplinar');
+    if (alerta) {
+      alertaBox.className = `alerta-box nivel-${alerta.nivel} `;
+      alertaBox.style.display = 'block';
+      document.getElementById('alerta-titulo').textContent =
+        `⚠️ Alerta Disciplinar — Nível ${alerta.nivel}`;
+      document.getElementById('alerta-desc').textContent = alerta.descricao;
+    } else {
+      alertaBox.style.display = 'none';
+    }
+
+    limparForm();
+
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    hideLoading();
+  }
+}
+
+function limparForm() {
+  ['r-nome','r-cargo','r-descricao','r-data'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  selecionarTipo('positivo');
+  document.getElementById('r-categoria').value = 'produtividade';
+}
+
+// ─────────────────────────────────────────────
+// GERAR RELATÓRIO
+// ─────────────────────────────────────────────
+async function gerarRelatorio() {
+  const nome   = document.getElementById('rel-nome').value.trim();
+  const inicio = document.getElementById('rel-inicio').value;
+  const fim    = document.getElementById('rel-fim').value;
+
+  if (!nome || !inicio || !fim) {
+    toast('Preencha todos os campos.', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('btn-gerar');
+  btn.disabled = true;
+  document.getElementById('relatorio-resultado').style.display = 'none';
+  showLoading('🤖 Analisando com IA... Isso pode levar alguns segundos.');
+
+  try {
+    const resp = await fetch(`${API}/relatorio?nome=${encodeURIComponent(nome)}&inicio=${inicio}&fim=${fim}`);
+    const dados = await resp.json();
+
+    if (!resp.ok) throw new Error(dados.erro || 'Erro ao gerar relatório.');
+
+    renderRelatorio(dados);
+    document.getElementById('relatorio-resultado').style.display = 'block';
+    toast('Relatório gerado com sucesso!');
+
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    btn.disabled = false;
+    hideLoading();
+  }
+}
+
+function renderRelatorio(dados) {
+  const a = dados.analise;
+
+  // Nota
+  const notaEl = document.getElementById('rel-nota');
+  notaEl.textContent = a.nota?.toFixed(1) ?? '—';
+  notaEl.className   = 'nota-grande ' +
+    (a.nota >= 8 ? 'nota-alta' : a.nota >= 6 ? 'nota-media' : a.nota >= 4 ? 'nota-baixa' : 'nota-critica');
+
+  // Nome e badges
+  document.getElementById('rel-colab-nome').textContent =
+    `${dados.colaborador.nome} — ${dados.colaborador.cargo}`;
+
+  const badgesEl = document.getElementById('rel-badges');
+  const periodoStr = `${dados.periodo.inicio} → ${dados.periodo.fim}`;
+  badgesEl.innerHTML = `
+    <span class="badge badge-info">📅 ${periodoStr}</span>
+    <span class="badge badge-info">📝 ${dados.estatisticas.total_relatos} relatos</span>
+    <span class="badge badge-pos">✅ ${dados.estatisticas.total_positivos} positivos</span>
+    <span class="badge badge-neg">❌ ${dados.estatisticas.total_negativos} negativos</span>
+  `;
+
+  // Resumo
+  document.getElementById('rel-resumo').textContent = a.resumo_geral;
+
+  // Grid de análise
+  const tendencias = { melhora: '📈 Melhora', estavel: '➡️ Estável', piora: '📉 Piora' };
+  const riscos     = { baixo: '🟢 Baixo', medio: '🟡 Médio', alto: '🟠 Alto', critico: '🔴 Crítico' };
+  const niveis     = ['—','💬 Conversa','⚠️ Advertência Verbal','📝 Advertência Escrita','🚫 Suspensão','❌ Demissão'];
+
+  document.getElementById('rel-tendencia').textContent    = tendencias[a.tendencia] || a.tendencia;
+  document.getElementById('rel-risco').textContent        = riscos[a.risco] || a.risco;
+  document.getElementById('rel-nivel').textContent        = niveis[a.nivel_disciplina] || `Nível ${a.nivel_disciplina}`;
+  document.getElementById('rel-recomendacao').textContent = a.recomendacao_acao;
+
+  // Listas
+  const errosEl   = document.getElementById('rel-erros');
+  const acertosEl = document.getElementById('rel-acertos');
+  errosEl.innerHTML   = (a.principais_erros   || []).map(e => `<li>${e}</li>`).join('') || '<li style="color:var(--muted)">Nenhum erro identificado</li>';
+  acertosEl.innerHTML = (a.principais_acertos || []).map(e => `<li>${e}</li>`).join('') || '<li style="color:var(--muted)">Nenhum acerto identificado</li>';
+
+  // Promoção
+  const promBox = document.getElementById('rel-promocao');
+  promBox.className = 'promocao-box ' + (a.elegivel_promocao ? 'sim' : 'nao');
+  document.getElementById('prom-icon').textContent   = a.elegivel_promocao ? '🏆' : '⏳';
+  document.getElementById('prom-titulo').textContent = a.elegivel_promocao ? 'Elegível para Promoção' : 'Não Elegível no Momento';
+  document.getElementById('prom-desc').textContent   = a.justificativa_promocao;
+}
+
+// ─────────────────────────────────────────────
+// DASHBOARD
+// ─────────────────────────────────────────────
+async function carregarDashboard() {
+  try {
+    const resp  = await fetch(`${API}/relato/colaboradores`);
+    const lista = await resp.json();
+
+    // Stats
+    const totalPos  = lista.reduce((s, c) => s + parseInt(c.total_positivos || 0), 0);
+    const totalNeg  = lista.reduce((s, c) => s + parseInt(c.total_negativos || 0), 0);
+    const comAlerta = lista.filter(c => parseInt(c.nivel_disciplinar_atual) > 0).length;
+
+    document.getElementById('stat-total').textContent    = lista.length;
+    document.getElementById('stat-positivos').textContent = totalPos;
+    document.getElementById('stat-negativos').textContent = totalNeg;
+    document.getElementById('stat-alertas').textContent   = comAlerta;
+
+    if (comAlerta > 0) {
+      document.getElementById('badge-alerta').style.display = 'block';
+    }
+
+    // Tabela
+    const tabela = document.getElementById('tabela-colaboradores');
+    if (lista.length === 0) {
+      tabela.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div class="empty-text">Nenhum colaborador cadastrado ainda.</div></div>`;
+      return;
+    }
+
+    tabela.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>Colaborador</th>
+            <th>Cargo</th>
+            <th>Positivos</th>
+            <th>Negativos</th>
+            <th>Nível Disc.</th>
+            <th>Último Relato</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lista.slice(0, 10).map(c => `
+            <tr>
+              <td><strong>${c.nome}</strong></td>
+              <td style="color:var(--muted)">${c.cargo}</td>
+              <td><span class="badge badge-pos">✅ ${c.total_positivos}</span></td>
+              <td><span class="badge badge-neg">❌ ${c.total_negativos}</span></td>
+              <td>${renderNivelBadge(parseInt(c.nivel_disciplinar_atual))}</td>
+              <td style="color:var(--muted); font-family:var(--mono); font-size:12px">
+                ${c.ultimo_relato ? new Date(c.ultimo_relato).toLocaleDateString('pt-BR') : '—'}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+
+  } catch (err) {
+    console.error('Erro ao carregar dashboard:', err);
+  }
+}
+
+function renderNivelBadge(nivel) {
+  if (!nivel) return '<span style="color:var(--muted)">—</span>';
+  const map = {
+    1: ['badge-warn', '💬 Nível 1'],
+    2: ['badge-warn', '⚠️ Nível 2'],
+    3: ['badge-warn', '📝 Nível 3'],
+    4: ['badge-neg',  '🚫 Nível 4'],
+    5: ['badge-neg',  '❌ Nível 5'],
+  };
+  const [cls, txt] = map[nivel] || ['', nivel];
+  return `<span class="badge ${cls}">${txt}</span>`;
+}
+
+// ─────────────────────────────────────────────
+// COLABORADORES COMPLETO
+// ─────────────────────────────────────────────
+async function carregarColaboradores() {
+  try {
+    const resp  = await fetch(`${API}/relato/colaboradores`);
+    const lista = await resp.json();
+
+    const tabela = document.getElementById('tabela-colab-completa');
+    if (lista.length === 0) {
+      tabela.innerHTML = `<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">Nenhum colaborador.</div></div>`;
+      return;
+    }
+
+    tabela.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Nome</th><th>Cargo</th>
+            <th>Total</th><th>Positivos</th><th>Negativos</th>
+            <th>Nível Disc.</th><th>Desde</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${lista.map((c, i) => `
+            <tr>
+              <td style="color:var(--muted); font-family:var(--mono)">${String(i+1).padStart(2,'0')}</td>
+              <td><strong>${c.nome}</strong></td>
+              <td style="color:var(--muted)">${c.cargo}</td>
+              <td style="font-family:var(--mono)">${c.total_relatos}</td>
+              <td><span class="badge badge-pos">✅ ${c.total_positivos}</span></td>
+              <td><span class="badge badge-neg">❌ ${c.total_negativos}</span></td>
+              <td>${renderNivelBadge(parseInt(c.nivel_disciplinar_atual))}</td>
+              <td style="color:var(--muted); font-family:var(--mono); font-size:12px">
+                ${new Date(c.criado_em).toLocaleDateString('pt-BR')}
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  } catch (err) {
+    console.error('Erro:', err);
+  }
+}
+
+// ─────────────────────────────────────────────
+// SUGESTÕES DE NOMES
+// ─────────────────────────────────────────────
+async function carregarSugestoesNomes() {
+  try {
+    const resp  = await fetch(`${API}/relato/colaboradores`);
+    const lista = await resp.json();
+    const nomes = lista.map(c => `<option value="${c.nome}">`).join('');
+    document.getElementById('lista-colaboradores').innerHTML = nomes;
+    document.getElementById('lista-rel').innerHTML = nomes;
+  } catch {}
+}
+
+// ─────────────────────────────────────────────
+// INICIALIZAÇÃO
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  // Seta data padrão do relato para agora
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  document.getElementById('r-data').value = now.toISOString().slice(0,16);
+
+  // Seta período padrão do relatório (últimos 30 dias)
+  const hoje = new Date().toISOString().slice(0,10);
+  const h30  = new Date(Date.now() - 30 * 86400000).toISOString().slice(0,10);
+  document.getElementById('rel-inicio').value = h30;
+  document.getElementById('rel-fim').value    = hoje;
+
+  carregarDashboard();
+  carregarSugestoesNomes();
+});
+</script>
+</body>
+</html>
