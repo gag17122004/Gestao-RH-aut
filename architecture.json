@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-11-15",
+  "generated_by": "Claude (análise estática do código em main, clones shallow)",
+  "repo": "Gestao-RH-aut",
+  "nome": "Sistema de Gestão de Colaboradores (RH)",
+  "stack": "Node.js + Express + PostgreSQL + OpenAI GPT-4o-mini",
+  "proposito": "Registra relatos (positivos/negativos) sobre colaboradores, aplica lógica disciplinar automática por reincidência e gera relatório analítico com IA (nota, risco, elegibilidade de promoção).",
+  "arquivos": [
+    "server.js (bootstrap Express, serve frontend estático)",
+    "connection.js (pool pg, suporta DATABASE_URL do Neon/Railway)",
+    "relatos.js (POST /relato, GET /relato/colaboradores, GET /relato/historico/:nome)",
+    "relatorios.js (GET /relatorio, chama openaiService)",
+    "disciplinarService.js (regras de nível disciplinar)",
+    "openaiService.js",
+    "database.sql",
+    "index.html (frontend)"
+  ],
+  "dados": "PostgreSQL — tabelas colaboradores, relatos, eventos_disciplinares, view vw_resumo_colaboradores.",
+  "logica_disciplinar": "3+ negativas mesma categoria/90 dias → nível 1 (conversa informal) escalando até nível 5 (demissão recomendada) a cada +2 ocorrências.",
+  "pendencias_e_achados": [
+    "Boas práticas presentes: todas as queries usam parâmetros ($1, $2...) — sem SQL injection — e há validação de campos obrigatórios em POST /relato.",
+    "ATENÇÃO: nenhuma rota tem autenticação/autorização — qualquer pessoa com acesso de rede ao servidor pode ler ou criar relatos disciplinares sobre qualquer colaborador. Se isso rodar em algo além de localhost/rede interna, vale adicionar ao menos uma chave de API ou login antes de expor.",
+    "GET /relato/historico/:nome usa ILIKE sem escapar caracteres especiais de padrão (%, _) — não é injection, mas pode dar matches inesperados com nomes contendo esses caracteres."
+  ]
+}
